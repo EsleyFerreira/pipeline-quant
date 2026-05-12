@@ -1,0 +1,10 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# Dados (cache local — regenerado pela API)
+data/
+
+# Output (regenerado pelo pipeline)
+output/
