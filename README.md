@@ -1,4 +1,4 @@
-# Pipeline Quantitativo Base — Crypto Perps (Binance)
+# Pipeline Quantitativo Crypto Perps
 
 Pipeline de pesquisa quantitativa para contratos perpétuos da Binance: aquisição de dados, sinal de trading, backtest e métricas de performance.
 
@@ -73,7 +73,7 @@ pipeline-quant/
 - `matplotlib` — visualização dos resultados
 - `pyarrow` — serialização eficiente em Parquet
 
-Não foram utilizados frameworks de backtest prontos (Backtesting.py, Zipline) — o motor foi implementado do zero para demonstrar a capacidade de modelagem.
+Não foram utilizados frameworks de backtest prontos (Backtesting.py, Zipline). O motor foi implementado do zero
 
 ### Escolha dos Ativos
 
@@ -85,7 +85,7 @@ Não foram utilizados frameworks de backtest prontos (Backtesting.py, Zipline) �
 
 ### Timeframe (1h)
 
-Candles de 1 hora foram escolhidos como equilíbrio entre granularidade e volume de dados. Para 3+ anos, temos ~26.000 candles por ativo — suficiente para uma análise estatisticamente relevante. Candles diários dariam apenas ~1.100 pontos, insuficiente para avaliar a estratégia com confiança.
+Candles de 1 hora foram escolhidos como equilíbrio entre granularidade e volume de dados. Para 3+ anos, temos ~26.000 candles por ativo, o que é suficiente para uma análise estatisticamente relevante. Candles diários dariam apenas ~1.100 pontos, insuficiente para avaliar a estratégia com confiança
 
 ### Estratégia de Sinal
 
@@ -95,9 +95,9 @@ A estratégia combina dois componentes:
 
 1. **Trend-Following (MA Crossover)**: SMA rápida (20 períodos ≈ 20h) vs. SMA lenta (72 períodos ≈ 3 dias). Quando a rápida cruza acima da lenta → Long; quando cruza abaixo → Short.
 
-2. **Filtro de Volatilidade (Z-Score)**: Calcula a volatilidade realizada (desvio padrão dos retornos log) em janela de 24h e compara com sua média/desvio em 168h (1 semana). Quando o z-score da volatilidade ultrapassa ±2.0 (regime extremo), o sinal é neutralizado (posição flat).
+2. **Filtro de Volatilidade (Z-Score)**: Calcula a volatilidade realizada (desvio padrão dos retornos log) em janela de 24h e compara com sua média/desvio em 168h (1 semana). Quando o z-score da volatilidade ultrapassa ±2.0 (regime extremo), o sinal é neutralizado (posição flat)
 
-**Por quê?** O cruzamento de médias é um dos sinais mais utilizados e didáticos e também é simples de entender e implementar. O filtro de volatilidade adiciona um componente de risk management que evita operar em regimes de volatilidade extrema, onde estratégias de trend-following tendem a sofrer whipsaws (sinais falsos).
+**Por quê?** O cruzamento de médias é um dos sinais mais utilizados e didáticos e também é simples de entender e implementar. O filtro de volatilidade adiciona um componente de risk management que evita operar em regimes de volatilidade extrema, onde estratégias de trend-following tendem a sofrer whipsaws (sinais falsos)
 
 ### Modelo de Backtest
 
@@ -114,11 +114,11 @@ A estratégia combina dois componentes:
 | Maker Fee | 0.02% | Binance Futures VIP 0 (não utilizada neste modelo) |
 | Slippage | 1 bps | Estimativa conservadora para ativos de alta liquidez |
 
-A taxa maker não é utilizada pois o modelo assume execução por ordens a mercado (market orders), que pagam taker fee.
+A taxa maker não é utilizada pois o modelo assume execução por ordens a mercado (market orders), que pagam taker fee
 
 ### Armazenamento de Dados
 
-Dados são salvos em formato **Parquet** (via pyarrow). Parquet é um formato colunar binário que oferece compressão eficiente e leitura rápida. É um formato muito utilizado em séries temporais financeiras. Na segunda execução, o pipeline carrega do cache sem refazer requests à API.
+Dados são salvos em formato **Parquet** (via pyarrow). Parquet é um formato colunar binário que oferece compressão eficiente e leitura rápida. É um formato muito utilizado em séries temporais financeiras. Na segunda execução, o pipeline carrega do cache sem refazer requests à API
 
 ---
 
@@ -147,7 +147,7 @@ O projeto foi desenhado para ser facilmente extensível:
 
 - **Trocar a fonte de dados**: Modificar apenas `data_acquisition.py` para buscar dados de outra exchange ou fonte. A interface (`load_or_download`) permanece a mesma.
 
-- **Adicionar métricas**: Inserir novos cálculos no dicionário retornado por `calculate_metrics()` em `metrics.py`.
+- **Adicionar métricas**: Inserir novos cálculos no dicionário retornado por `calculate_metrics()` em `metrics.py`
 
 ---
 
@@ -157,4 +157,4 @@ O projeto foi desenhado para ser facilmente extensível:
 - **Sem alavancagem**: O backtest opera com 1x. Em produção, futuros permitem alavancagem que impactaria o PnL e o risco.
 - **Sem liquidação**: Não há simulação de margem/liquidação forçada.
 - **Execução no close**: Na prática, a execução ocorre com slippage variável e latência. O modelo simplifica para close do candle + slippage fixo.
-- **Sem order book**: O modelo assume liquidez infinita ao preço de close, o que é razoável para os ativos escolhidos (alta liquidez) mas não seria para altcoins de menor capitalização.
+- **Sem order book**: O modelo assume liquidez infinita ao preço de close, o que é razoável para os ativos escolhidos (alta liquidez) mas não seria para altcoins de menor capitalização
